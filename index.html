@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞品对比分析 | 日事清 对比 飞书项目</title>
+<style>
+  :root{
+    --blue:#2F6BFF; --purple:#6F74FF; --cyan:#7CD4FF;
+    --ink:#1A2540; --sub:#5A6B8C; --line:#E3EBFA;
+    --win:#EFF5FF; --lose:#F7F8FA;
+    --green:#0BB07B; --red:#D93025; --amber:#C77E00;
+    --redbg:#FDF0EF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#F2F7FF 0%,#EAF1FF 40%,#F5F9FF 100%);
+    padding:48px 24px 64px;
+  }
+  .page{max-width:1280px;margin:0 auto;}
+
+  /* ========== 头部 ========== */
+  .hero{
+    background:linear-gradient(120deg,#2F6BFF 0%,#4A6DFF 55%,#6F74FF 100%);
+    border-radius:24px; padding:56px 56px 52px; color:#fff;
+    position:relative; overflow:hidden;
+    box-shadow:0 18px 48px rgba(47,107,255,.28);
+  }
+  .hero::before{
+    content:""; position:absolute; right:-120px; top:-140px; width:420px; height:420px;
+    background:radial-gradient(circle,rgba(124,212,255,.45) 0%,rgba(124,212,255,0) 70%);
+  }
+  .hero::after{
+    content:""; position:absolute; left:36%; bottom:-180px; width:360px; height:360px;
+    background:radial-gradient(circle,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 70%);
+  }
+  .hero .tag{
+    display:inline-block; font-size:13px; letter-spacing:2px; font-weight:600;
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35);
+    padding:6px 16px; border-radius:100px; margin-bottom:22px;
+  }
+  .hero h1{font-size:44px; font-weight:700; letter-spacing:1px; line-height:1.3;}
+  .hero h1 .vs{
+    display:inline-block; font-size:20px; font-weight:600; vertical-align:middle;
+    background:rgba(255,255,255,.18); border-radius:10px; padding:4px 14px; margin:0 16px 6px;
+  }
+
+  /* ========== 结论条 ========== */
+  .verdict{
+    margin-top:-26px; position:relative; z-index:2;
+    background:#fff; border-radius:18px; padding:26px 40px;
+    box-shadow:0 10px 34px rgba(31,63,140,.10);
+    display:flex; gap:28px; align-items:flex-start;
+    border:1px solid var(--line);
+  }
+  .verdict .icon{
+    flex:none; width:52px; height:52px; border-radius:14px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    display:flex; align-items:center; justify-content:center;
+  }
+  .verdict .icon svg{width:28px;height:28px;}
+  .verdict h3{font-size:17px; margin-bottom:8px; color:var(--blue); letter-spacing:1px;}
+  .verdict p{font-size:15px; line-height:1.9; color:var(--ink);}
+  .verdict p b{color:var(--blue);}
+  .verdict p .miss{color:var(--red); font-weight:700;}
+
+  /* ========== 通用区块 ========== */
+  section{margin-top:56px;}
+  .sec-head{display:flex; align-items:center; gap:14px; margin-bottom:24px;}
+  .sec-head .bar{width:6px; height:26px; border-radius:3px;
+    background:linear-gradient(180deg,var(--blue),var(--cyan));}
+  .sec-head h2{font-size:26px; font-weight:700; letter-spacing:1px;}
+
+  /* ========== 定位对比卡 ========== */
+  .pos-grid{display:grid; grid-template-columns:1.15fr 1fr; gap:24px;}
+  .pos-card{border-radius:18px; padding:34px 36px; border:1px solid var(--line); background:#fff;}
+  .pos-card.win{
+    background:linear-gradient(150deg,#F0F6FF 0%,#E7F0FF 100%);
+    border:2px solid rgba(47,107,255,.55);
+    box-shadow:0 14px 38px rgba(47,107,255,.16);
+    position:relative;
+  }
+  .pos-card.lose-card{background:#FAFBFC; border:1px solid #E8ECF2;}
+  .pos-card .brand{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .pos-card .brand h3{font-size:30px; letter-spacing:1px;}
+  .win .brand h3{color:var(--blue);}
+  .lose-card .brand h3{color:#6B7A96;}
+  .pos-card .badge{
+    font-size:12px; font-weight:600; padding:4px 12px; border-radius:100px; margin-left:auto;
+  }
+  .win .badge{background:var(--blue); color:#fff;}
+  .lose-card .badge{background:#EDF0F5; color:var(--sub);}
+  .pos-card .desc{font-size:14.5px; line-height:1.95; color:var(--ink);}
+  .win .desc b{color:var(--blue);}
+  .lose-card .desc{color:#6B7A96;}
+  .pos-card ul{margin-top:16px; list-style:none;}
+  .pos-card li{
+    font-size:14px; line-height:1.7; padding:7px 0 7px 26px; position:relative; color:var(--ink);
+  }
+  .pos-card li::before{
+    content:""; position:absolute; left:2px; top:13px; width:14px; height:14px; border-radius:50%;
+    background-size:9px; background-position:center; background-repeat:no-repeat;
+  }
+  .win li::before{background-color:rgba(11,176,123,.14);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230BB07B' stroke-width='4'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E");}
+  .lose-card li::before{background-color:rgba(217,48,37,.10);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D93025' stroke-width='4'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");}
+  .lose-card li{color:var(--red); font-weight:700;}
+
+  /* ========== 表格通用 ========== */
+  .matrix{
+    background:#fff; border-radius:18px; border:1px solid var(--line); overflow:hidden;
+    box-shadow:0 10px 30px rgba(31,63,140,.07);
+  }
+  table{width:100%; border-collapse:collapse;}
+  thead th{
+    font-size:15px; font-weight:700; padding:18px 20px; text-align:center;
+    background:#F6F9FF; border-bottom:2px solid var(--line); letter-spacing:1px;
+  }
+  thead th:first-child{text-align:left; width:32%;}
+  thead th.col-rsq{
+    background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff; position:relative;
+  }
+  thead th.col-rsq .star{font-size:11px; font-weight:500; display:block; margin-top:3px; color:#CFE3FF; letter-spacing:2px;}
+  thead th.col-bd{color:#8A97B0; font-weight:600;}
+  tbody td{
+    padding:15px 20px; font-size:14px; border-bottom:1px solid #EEF3FC; text-align:center; line-height:1.7;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody td:first-child{text-align:left;}
+  tbody td.col-rsq{background:var(--win); font-weight:500;}
+  tbody td.col-bd{background:#FAFBFC; color:#8A97B0;}
+  tbody td.col-bd.gap{background:var(--redbg);}
+  tbody tr:hover td{background:#FAFCFF;}
+  tbody tr:hover td.col-rsq{background:#E9F1FF;}
+  tbody tr:hover td.col-bd.gap{background:#FBE9E7;}
+  .cap-name{font-weight:600; font-size:15px;}
+  .cap-note{display:block; font-size:12.5px; color:var(--sub); margin-top:4px; font-weight:400; line-height:1.8;}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600;
+    padding:4px 12px; border-radius:100px;
+  }
+  .chip.full{background:rgba(11,176,123,.10); color:var(--green);}
+  .chip.none{background:rgba(217,48,37,.12); color:var(--red); font-weight:800;}
+  .chip.part{background:rgba(199,126,0,.12); color:var(--amber);}
+  .chip::before{font-size:12px;}
+  .chip.full::before{content:"✔";}
+  .chip.none::before{content:"✕"; font-weight:800;}
+  .chip.part::before{content:"◐";}
+  .cell-note{display:block; font-size:12px; color:var(--sub); margin-top:5px; font-weight:400;}
+  .cell-note-red{display:block; font-size:12px; color:var(--red); margin-top:5px; font-weight:700;}
+  .ver-tag{
+    display:inline-block; font-size:12px; font-weight:700; color:var(--red);
+    background:rgba(217,48,37,.10); border-radius:6px; padding:2px 8px; margin-top:5px;
+  }
+  .matrix-foot{
+    padding:14px 22px; font-size:12.5px; color:var(--sub); background:#FAFCFF;
+    border-top:1px solid var(--line); line-height:1.8;
+  }
+
+  /* ========== 联动链路 ========== */
+  .ai-wrap{
+    background:#fff; border-radius:18px; border:1px solid var(--line);
+    box-shadow:0 10px 30px rgba(31,63,140,.07); padding:34px 32px 30px;
+  }
+  .ai-chain{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+  .ai-step{
+    background:linear-gradient(160deg,#F0F6FF,#E8F0FF);
+    border:1.5px solid rgba(47,107,255,.35); border-radius:14px;
+    padding:20px 16px 18px; position:relative;
+  }
+  .ai-step:not(:last-child)::after{
+    content:"→"; position:absolute; right:-15px; top:50%; transform:translateY(-50%);
+    color:var(--blue); font-size:18px; font-weight:700; z-index:2;
+  }
+  .ai-step .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:8px; font-size:13px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg,var(--blue),var(--purple)); margin-bottom:10px;
+  }
+  .ai-step h4{font-size:15.5px; margin-bottom:8px; color:var(--ink);}
+  .ai-step p{font-size:12.5px; line-height:1.8; color:#41506F;}
+  .ai-vs{
+    margin-top:22px; background:var(--redbg); border:1px dashed rgba(217,48,37,.4);
+    border-radius:12px; padding:14px 20px; font-size:14px; line-height:1.8;
+    display:flex; align-items:center; gap:12px;
+  }
+  .ai-vs .x{
+    flex:none; width:30px; height:30px; border-radius:50%; background:rgba(217,48,37,.12);
+    color:var(--red); font-weight:800; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ai-vs b{color:var(--red);}
+  .ai-plus{
+    margin-top:14px; font-size:13.5px; color:var(--sub); line-height:1.9;
+  }
+  .ai-plus b{color:var(--blue);}
+
+  /* ========== 深度分析 ========== */
+  .insight-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  .insight{
+    background:#fff; border-radius:16px; border:1px solid var(--line);
+    padding:28px 30px 26px; position:relative; overflow:hidden;
+  }
+  .insight::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:5px;
+    background:linear-gradient(180deg,var(--blue),var(--cyan));
+  }
+  .insight .no{
+    font-size:13px; font-weight:700; color:var(--blue); letter-spacing:3px; margin-bottom:10px;
+  }
+  .insight h3{font-size:18px; margin-bottom:14px; letter-spacing:.5px;}
+  .insight p{font-size:14px; line-height:2.0; color:#41506F;}
+  .insight p b{color:var(--ink);}
+  .insight p .miss{color:var(--red); font-weight:700;}
+  .insight .hl{
+    margin-top:14px; background:#F3F8FF; border-radius:10px; padding:12px 16px;
+    font-size:13.5px; line-height:1.9; color:var(--blue); font-weight:500;
+    border:1px dashed rgba(47,107,255,.35);
+  }
+
+  /* ========== 定价对比 ========== */
+  .cell-note-green{display:block; font-size:12px; color:var(--green); margin-top:5px; font-weight:700;}
+  .bd-bad{color:var(--red); font-weight:700;}
+  .rsq-price{font-size:16px; font-weight:700; color:var(--blue);}
+  .quote-bar{
+    background:linear-gradient(120deg,var(--blue),var(--purple)); color:#fff;
+    padding:17px 24px; text-align:center; font-size:15px; font-weight:600; letter-spacing:1px;
+  }
+  .quote-bar b{color:#FFE9A8;}
+
+  /* ========== 总结 ========== */
+  .summary{
+    background:
+      radial-gradient(900px 420px at 88% -12%, rgba(124,212,255,.28), transparent 62%),
+      radial-gradient(760px 520px at -8% 112%, rgba(111,116,255,.45), transparent 62%),
+      linear-gradient(135deg,#17245F 0%,#23388F 48%,#2F5BE8 100%);
+    border-radius:24px; padding:62px 64px 56px; color:#fff;
+    box-shadow:0 24px 60px rgba(23,36,95,.35);
+    position:relative; overflow:hidden;
+  }
+  .summary::before{
+    content:""; position:absolute; inset:14px; border:1px solid rgba(255,255,255,.14);
+    border-radius:16px; pointer-events:none;
+  }
+  .sum-overline{display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:18px;}
+  .sum-overline i{height:1px; width:64px;}
+  .sum-overline i.l{background:linear-gradient(90deg,transparent,rgba(124,212,255,.85));}
+  .sum-overline i.r{background:linear-gradient(90deg,rgba(124,212,255,.85),transparent);}
+  .sum-overline span{font-size:13px; letter-spacing:6px; color:#9FD8FF; font-weight:600;}
+  .summary h2{font-size:30px; text-align:center; letter-spacing:2px; margin-bottom:16px;}
+  .summary .lead{text-align:center; font-size:15px; color:rgba(255,255,255,.85); margin-bottom:34px; line-height:1.9;}
+  .loop{display:flex; justify-content:center; align-items:flex-start; margin:0 auto 34px; max-width:960px;}
+  .lp{display:flex; flex-direction:column; align-items:center; gap:10px; min-width:104px;}
+  .lp i{
+    font-style:normal; width:46px; height:46px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700;
+    background:rgba(255,255,255,.12); border:1px solid rgba(158,214,255,.65); color:#CFE9FF;
+    box-shadow:0 0 20px rgba(124,212,255,.28);
+  }
+  .lp span{font-size:15px; font-weight:600; letter-spacing:1px;}
+  .lp-line{
+    flex:1; height:1px; margin-top:23px; min-width:26px;
+    background:linear-gradient(90deg,rgba(124,212,255,.15),rgba(124,212,255,.8),rgba(124,212,255,.15));
+  }
+  .sum-body{font-size:15px; line-height:2.15; color:rgba(255,255,255,.92); max-width:980px; margin:0 auto;}
+  .sum-body b{color:#fff; border-bottom:2px solid rgba(124,212,255,.8); padding-bottom:1px;}
+  .sum-cta{
+    margin:32px auto 0; display:block; width:max-content; max-width:100%;
+    background:#fff; color:#1D3FA8; border-radius:100px; padding:15px 38px;
+    font-size:15px; font-weight:700; letter-spacing:1px; text-align:center;
+    box-shadow:0 12px 30px rgba(8,18,58,.4);
+  }
+
+  @media (max-width:960px){
+    .pos-grid,.insight-grid{grid-template-columns:1fr;}
+    .hero{padding:38px 28px;}
+    .hero h1{font-size:28px;}
+    .verdict{flex-direction:column; padding:24px;}
+    .ai-chain{grid-template-columns:1fr 1fr;}
+    .ai-step:not(:last-child)::after{display:none;}
+    .summary{padding:40px 26px;}
+    .loop{flex-wrap:wrap; gap:16px;}
+    .lp-line{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 头部 -->
+  <div class="hero">
+    <span class="tag">选 型 参 考 · 竞 品 对 比 分 析</span>
+    <h1>日事清 <span class="vs">对比</span> 飞书项目</h1>
+  </div>
+
+  <!-- 核心结论 -->
+  <div class="verdict">
+    <div class="icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1.5z"/></svg>
+    </div>
+    <div>
+      <h3>核心结论</h3>
+      <p>飞书生态的能力很全：飞书项目、飞书 OKR、飞书绩效、多维表格各有所长——但它们是<span class="miss">彼此独立开通、独立付费的应用，数据不原生互通</span>：飞书 OKR 与飞书项目是两套系统，目标、项目、任务无法一键串联，想打通要企业另行花钱、找开发做二次开发和数据同步；并且<span class="miss">开通这些增项应用必须先购买飞书平台版本</span>，费用层层叠加。日事清把<b>目标 → 项目 → 任务 → 流程 → 数据 → 绩效 → 复盘</b>放在一个产品里原生打通，<b>企业微信、钉钉、飞书三大平台都能用</b>，一次采购整条链路到位，并且<b>支持按功能、版本和团队需求灵活购买，不同阶段选择不同方案</b>。</p>
+    </div>
+  </div>
+
+  <!-- 一、产品定位 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>一、产品定位对比</h2></div>
+    <div class="pos-grid">
+      <div class="pos-card win">
+        <div class="brand">
+          <h3>日事清</h3>
+          <span class="badge">一体化管理平台</span>
+        </div>
+        <p class="desc">面向成长型企业的全链路管理平台，把战略目标、项目、任务、流程、业务数据、绩效考核、复盘统计放在<b>同一个产品</b>里，数据原生打通。<b>企业微信、钉钉、飞书三大平台均可使用</b>，另有网页端与手机客户端，在企业微信、钉钉应用类目中排名第一。</p>
+        <ul>
+          <li>全模块原生联动：目标直连项目任务、执行数据直通绩效考核，一处创建、多处可见，无需任何集成开发</li>
+          <li>不绑定单一办公生态：公司换办公平台，日事清数据带着走，工具不用换</li>
+          <li>通用业务场景开箱即用：新品开发、选品上架、采购售后、新人入职等流程直接套用，界面简单、上手快</li>
+          <li>支持按功能、版本和团队需求灵活购买，按人数档一口价，一次采购整条链路到位</li>
+        </ul>
+      </div>
+      <div class="pos-card lose-card">
+        <div class="brand">
+          <h3>飞书项目</h3>
+          <span class="badge">飞书生态项目管理工具</span>
+        </div>
+        <p class="desc">字节跳动旗下的专业项目管理工具，项目与流程能力扎实，更侧重软件研发场景（需求、缺陷、迭代管理）。飞书生态内另有飞书 OKR、飞书绩效、多维表格等应用，能力齐全，但选型前有几个结构性问题要看清：</p>
+        <ul>
+          <li>各应用独立付费、数据不原生互通：飞书 OKR 与飞书项目是两套系统，目标、项目、任务无法一键串联</li>
+          <li>开通增项应用必须先购买飞书平台版本（商业版 50～120 元/人/月），费用层层叠加</li>
+          <li>仅飞书生态内可用：企业微信、钉钉用户无法使用</li>
+          <li>流程发起后调整执行人不便，配置较复杂、上手较慢，更适合研发团队</li>
+          <li>WBS 计划表、计划基线、关键路径仅 165 元/人/月的行业专版提供</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 二、能力全景对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>二、能力全景对比矩阵</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>能力模块 · 对企业管理的价值</th>
+            <th class="col-rsq">日事清<span class="star">★ 推 荐 ★</span></th>
+            <th class="col-bd">飞书项目</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">目标管理（OKR / 战略承接）</span><span class="cap-note">公司战略拆成部门与个人目标，逐层对齐、过程跟进、定期评分——年初定的方向，年中年底能看到落在了谁身上、落到了什么程度</span></td>
+            <td class="col-rsq"><span class="chip full">完整支持</span><span class="cell-note">目标与项目、任务、绩效在同一产品内原生联动</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">需另购飞书 OKR 独立应用，与飞书项目数据不互通，目标、项目、任务无法一键串联</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">项目管理</span><span class="cap-note">多项目统筹、WBS 分解、甘特图、风险管理、项目统计——管理者一眼看清每个项目到哪一步、卡在哪、风险在哪</span></td>
+            <td class="col-rsq"><span class="chip full">完整支持</span><span class="cell-note">项目集、WBS、基线对照、关键路径全量提供，通用业务项目开箱即用</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">研发项目能力强，但 WBS 计划表、计划基线、关键路径仅 165 元/人/月的行业专版提供</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">任务管理</span><span class="cap-note">任务派下去只是开始，关键是能不能追回来：谁延期、延了几次、卡在哪个环节，要有数据可查</span></td>
+            <td class="col-rsq"><span class="chip full">完整支持</span><span class="cell-note">四象限工作台、任务自动汇入个人日程、督办结果自动统计</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">任务功能围绕研发项目设计；个人待办要用飞书任务，是另一个应用</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">流程管理</span><span class="cap-note">新品开发、选品上新、采购、售后等跨部门事项按固定规则自动流转——制度落在系统里，执行不走样，每一步有记录</span></td>
+            <td class="col-rsq"><span class="chip full">完整支持</span><span class="cell-note">执行人随时调整、步骤任务可增删改，支持标准与自由双模式、重复步骤和条件分支</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">流程只服务项目里的事项，发起后调整执行人不便；报销、采购等日常审批要用飞书审批，是另一个应用</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">数据模块（多维表格）</span><span class="cap-note">客户、合同、设备、库存、线索等业务台账在线管理、精细授权——业务数据沉淀为公司资产，人员变动带不走</span></td>
+            <td class="col-rsq"><span class="chip full">完整支持</span><span class="cell-note">台账与任务、流程、绩效在同一产品内联动</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">多维表格为独立应用，与飞书项目数据不互通，联动要另行开发</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">绩效管理</span><span class="cap-note">支持 KPI、PBC、360 度评估等多种考核模式，任务、目标、流程数据直接作为评价依据——干得好坏，系统里有账</span></td>
+            <td class="col-rsq"><span class="chip full">完整支持</span><span class="cell-note">执行数据直接进入考核指标，结果校准、绩效仪表盘齐全</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">需另购飞书绩效独立应用，与飞书项目数据不互通</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">复盘模块</span><span class="cap-note">日报、周报、月报加复盘统计——过程留痕、经验沉淀，新人照着打法上手，老带新不再靠口口相传</span></td>
+            <td class="col-rsq"><span class="chip full">完整支持</span><span class="cell-note">日报 / 周报 / 月报体系 + 复盘统计，与任务、目标数据打通</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">飞书项目仅旗舰版起提供 AI 周报，无日报与复盘体系</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">跨模块联动</span><span class="cap-note">目标、项目、任务、数据、绩效之间数据能不能自动流动——决定管理是"一条链"还是"几座孤岛"</span></td>
+            <td class="col-rsq"><span class="chip full">原生打通</span><span class="cell-note">一个产品内全联动，开箱即用，无需任何配置开发</span></td>
+            <td class="col-bd gap"><span class="chip none">不具备</span><span class="cell-note-red">各应用不自带打通，需企业另行花钱、找开发通过 API / 集成平台做二次开发和数据同步，属于额外定制成本</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">自动化引擎</span><span class="cap-note">触发条件 + 执行动作自由组合，提醒、催办、状态流转、定期检查交给系统——把管理者从重复动作里解放出来</span></td>
+            <td class="col-rsq"><span class="chip full">平台级引擎</span><span class="cell-note">覆盖任务、计划、数据表、流程全场景</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">自动化规则按条数限量：商业版 50 条、旗舰版 500 条</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="matrix-foot">✔ 完整支持　／　◐ 部分支持（需另购独立应用、存在版本限制或覆盖不全）　／　✕ 不具备</div>
+    </div>
+  </section>
+
+  <!-- 三、平台与生态适配 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>三、平台与生态适配对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th class="col-rsq">日事清<span class="star">★ 推 荐 ★</span></th>
+            <th class="col-bd">飞书项目</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">可用平台</span><span class="cap-note">公司用什么办公软件，工具就得跟得上</span></td>
+            <td class="col-rsq"><span class="rsq-price">企业微信、钉钉、飞书均可使用</span><span class="cell-note-green">另有网页端与手机客户端，企业微信、钉钉应用类目排名第一</span></td>
+            <td class="col-bd gap"><span class="bd-bad">仅飞书生态内可用</span><span class="cell-note-red">企业微信、钉钉用户无法使用</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">组织与消息集成</span><span class="cap-note">组织架构自动同步，任务通知直接到聊天工具</span></td>
+            <td class="col-rsq"><span class="rsq-price">三大平台组织架构一键同步</span><span class="cell-note-green">任务、审批通知直接推送到企业微信 / 钉钉 / 飞书</span></td>
+            <td class="col-bd"><span class="bd-bad">消息通知、文档协同只在飞书体系内</span><span class="cell-note-red">通知无法推送到企业微信、钉钉</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">更换办公平台</span><span class="cap-note">今天用钉钉、明天换企微，管理系统不能推倒重来</span></td>
+            <td class="col-rsq"><span class="rsq-price">数据带着走，工具不用换</span><span class="cell-note-green">办公平台随便换，项目、目标、绩效数据完整保留</span></td>
+            <td class="col-bd gap"><span class="bd-bad">离开飞书即无法使用</span><span class="cell-note-red">更换办公平台需整体迁移重建</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">独立使用</span><span class="cap-note">不想被任何生态绑死，工具要能单独跑</span></td>
+            <td class="col-rsq"><span class="rsq-price">可独立使用</span><span class="cell-note-green">不依赖任何单一办公平台</span></td>
+            <td class="col-bd gap"><span class="bd-bad">无法脱离飞书独立使用</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 四、项目与流程使用差异 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>四、项目与流程：日常使用差异</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th class="col-rsq">日事清<span class="star">★ 推 荐 ★</span></th>
+            <th class="col-bd">飞书项目</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">流程灵活调整</span><span class="cap-note">业务天天在变，流程跑起来之后还能不能改</span></td>
+            <td class="col-rsq"><span class="chip full">灵活</span><span class="cell-note">执行人随时调整，步骤下任务可增、删、改，支持重复步骤和条件分支</span></td>
+            <td class="col-bd"><span class="chip part">较固定</span><span class="cell-note-red">步骤执行人和任务较固定，流程发起后更改执行人不易</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">上手难度</span><span class="cap-note">工具好不好推，关键看普通员工多久能用起来</span></td>
+            <td class="col-rsq"><span class="chip full">简单易上手</span><span class="cell-note">界面简单、配置容易，业务人员自己就能搭</span></td>
+            <td class="col-bd"><span class="chip part">上手较慢</span><span class="cell-note-red">配置较复杂，推广适应期较长</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">适用场景</span><span class="cap-note">研发团队和业务团队，要的不是同一种项目管理</span></td>
+            <td class="col-rsq"><span class="chip full">通用业务</span><span class="cell-note">新品开发、选品上架、采购售后、新人入职等企业日常流程直接套用</span></td>
+            <td class="col-bd"><span class="chip part">偏研发场景</span><span class="cell-note-red">更适合软件研发的需求、缺陷、迭代管理</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">每账号年成本</span><span class="cap-note">同样一个人用一年，两边各花多少钱</span></td>
+            <td class="col-rsq"><span class="rsq-price">多年方案优惠折合每账号两三百元</span></td>
+            <td class="col-bd"><span class="bd-bad">一般 700～1000 元/账号/年</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 五、一体化联动差异 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>五、一体化联动：差异项对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>差异能力</th>
+            <th class="col-rsq">日事清<span class="star">★ 推 荐 ★</span></th>
+            <th class="col-bd">飞书项目及配套应用</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">目标直连项目与任务</span><span class="cap-note">KR 下直接挂项目和任务，干完活目标进度自动往前走</span></td>
+            <td class="col-rsq"><span class="chip full">原生联动</span></td>
+            <td class="col-bd gap"><span class="chip none">不具备</span><span class="cell-note-red">飞书 OKR 与飞书项目是两套系统，目标、项目、任务无法一键串联</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">执行数据进入绩效考核</span><span class="cap-note">任务完成率、项目结果、流程数据直接作为考核依据，奖惩有账可查</span></td>
+            <td class="col-rsq"><span class="chip full">原生联动</span></td>
+            <td class="col-bd gap"><span class="chip none">不具备</span><span class="cell-note-red">飞书绩效为独立应用，与飞书项目数据不互通</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">业务台账联动任务与流程</span><span class="cap-note">台账记录关联任务、流程节点自动生成任务，业务动作串成一条线</span></td>
+            <td class="col-rsq"><span class="chip full">原生联动</span></td>
+            <td class="col-bd gap"><span class="chip none">不具备</span><span class="cell-note-red">多维表格与飞书项目为两个应用，数据不原生互通</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">任务自动汇入个人日程</span><span class="cap-note">项目、流程、绩效派下来的活自动进每个人当天的四象限清单，多头派活不漏接</span></td>
+            <td class="col-rsq"><span class="chip full">原生联动</span></td>
+            <td class="col-bd gap"><span class="chip none">不具备</span><span class="cell-note-red">项目工作项与个人待办分属不同应用，无四象限日程工作台</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">复盘联动任务与目标</span><span class="cap-note">日报周报自动汇总任务进展，复盘打分结果进入考核</span></td>
+            <td class="col-rsq"><span class="chip full">原生联动</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-red">飞书项目仅 AI 周报；目标复盘在飞书 OKR 内，两边数据不通</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">一次采购整条链路</span><span class="cap-note">一套产品、一套数据、一份合同，不用一个应用一个应用地开</span></td>
+            <td class="col-rsq"><span class="chip full">支持</span></td>
+            <td class="col-bd gap"><span class="chip none">不具备</span><span class="cell-note-red">OKR、项目、绩效分别开通付费，且需先购买飞书平台版本；应用间打通还要另行花钱找开发做数据同步</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 六、一条链路一个产品 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>六、一条管理链路，在一个产品里跑完</h2></div>
+    <div class="ai-wrap">
+      <div class="ai-chain">
+        <div class="ai-step">
+          <span class="num">1</span>
+          <h4>定目标</h4>
+          <p>战略拆成 OKR 与经营指标，KR 下直接挂项目和任务</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">2</span>
+          <h4>推项目</h4>
+          <p>项目推进自动更新目标进度，风险、里程碑一屏看清</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">3</span>
+          <h4>盯任务</h4>
+          <p>任务自动汇入每个人的四象限日程，督办结果自动统计</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">4</span>
+          <h4>做复盘</h4>
+          <p>复盘自动汇总为团队日报，定时推送到群，管理者秒懂全局</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">5</span>
+          <h4>连绩效</h4>
+          <p>目标完成情况、执行数据直接作为考核依据</p>
+        </div>
+      </div>
+      <div class="ai-vs">
+        <span class="x">✕</span>
+        <span>同样一条链路，在飞书生态中要跨越<b>飞书 OKR、飞书项目、飞书任务、飞书绩效等多个独立应用</b>——各应用单独开通付费、数据不原生互通，打通需要集成平台额外配置开发。链路上每多一道墙，管理就多一分损耗。</span>
+      </div>
+      <p class="ai-plus">链路上的重复动作由<b>自动化引擎</b>接管：提醒、催办、状态流转、定期检查覆盖任务、计划、数据表、流程全场景；飞书项目的自动化规则按条数限量（商业版 50 条、旗舰版 500 条）。</p>
+    </div>
+  </section>
+
+  <!-- 六、四个常见场景 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>七、四个常见场景，看清关键差异</h2></div>
+    <div class="insight-grid">
+      <div class="insight">
+        <div class="no">场景 01</div>
+        <h3>公司用企业微信或钉钉办公，项目工具怎么选</h3>
+        <p>飞书项目<span class="miss">只能在飞书生态内使用</span>，与飞书即时消息、飞书文档深度绑定——公司主力办公平台是企业微信或钉钉，这个工具就用不了；未来想换办公平台，项目数据和团队用法要整体推倒重建。日事清在企业微信、钉钉、飞书三大平台都能用，组织架构一键同步，办公平台随便换，管理系统不动。</p>
+        <div class="hl">如果你的公司在用企业微信或钉钉，或者不想被任何一个办公生态绑死，那你需要的正是跨平台都能跑的管理工具。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场景 02</div>
+        <h3>100 人以下的团队，谁给你做专属服务</h3>
+        <p>飞书面向中小团队的支撑以<span class="miss">在线客服与帮助中心为主，一对一专属服务较少、多为被动响应</span>，在线客服仅 10:30–12:00、14:00–19:30 分时段提供；本地化的专属实施服务多由第三方服务商、代理商承接，需另行付费。日事清<b>由官方团队直接服务：一对一专属服务群、客户成功团队跟进</b>，前期培训和搭建都有专人带着做，中小团队同样是重点客户。</p>
+        <div class="hl">如果你的团队在 100 人以下，选型时先问清楚：出了问题谁来管、要不要另花钱——日事清不论团队大小，都有官方专人跟进。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场景 03</div>
+        <h3>WBS、基线、关键路径，要花多少钱才能用上</h3>
+        <p>飞书项目的 WBS 计划表、计划基线、关键路径、项目评审、交付物管理<span class="miss">全部集中在 165 元/人/月的行业专版</span>——100 人团队一年 198,000 元；商业版连父子关系、依赖关系都不提供。日事清把这些项目管理基本盘能力全量提供，100 人团队一年 4 万～4.8 万，不到其行业专版的四分之一。</p>
+        <div class="hl">如果你的团队要用正规项目管理方法，先算清楚在飞书项目里这些功能藏在哪个版本、要多少钱。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场景 04</div>
+        <h3>目标、项目、绩效都要，先把总账算清楚</h3>
+        <p>在飞书生态里配齐这条链路要几笔钱：先购买飞书平台版本（商业版 50～120 元/人/月），再开通飞书项目（60～165 元/人/月），要用完整 OKR 还得开通飞书 OKR（免费版仅限 30 人及以下团队试用，付费版约 420 元/人/年），飞书绩效再另算——<span class="miss">100 人团队"平台 + 项目 + OKR"三项就要 174,000 元/年起</span>，且各应用数据仍不互通。日事清 100 人 4 万～4.8 万元/年，目标、项目、任务、流程、数据、绩效、复盘一次全含。</p>
+        <div class="hl">如果你要的是完整管理链路，把飞书各应用的账加在一起，再和日事清的一口价比。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 七、投入成本对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>八、投入成本对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th class="col-rsq">日事清<span class="star">★ 推 荐 ★</span></th>
+            <th class="col-bd">飞书项目及配套应用</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">能力范围</span></td>
+            <td class="col-rsq"><span class="rsq-price">目标 + 项目 + 任务 + 流程 + 数据 + 绩效 + 复盘</span><span class="cell-note-green">一个产品原生打通，一份合同全含</span></td>
+            <td class="col-bd gap"><span class="bd-bad">飞书项目以项目管理为主</span><span class="cell-note-red">OKR、绩效、多维表格为独立应用，需分别开通付费</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">计费方式</span></td>
+            <td class="col-rsq"><span class="rsq-price">按人数档一口价</span><span class="cell-note-green">10 / 20 / 30 / 50 / 60 / 80 / 100 / 150 / 300 人小步阶梯，扩编跨档才换价</span></td>
+            <td class="col-bd"><span class="bd-bad">按人头逐月计费、按年付费</span><span class="cell-note-red">飞书项目 60～165 元/人/月；增项应用需先购买平台版本（商业版 50～120 元/人/月）</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">100 人 · 只做项目管理</span></td>
+            <td class="col-rsq"><span class="rsq-price">4 万～4.8 万元/年</span><span class="cell-note-green">且已同时包含目标、流程、数据、绩效、复盘</span></td>
+            <td class="col-bd"><span class="bd-bad">商业版 72,000 元/年</span><span class="cell-note-red">要用 WBS、基线、关键路径需行业专版 198,000 元/年</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">OKR 能力获取</span></td>
+            <td class="col-rsq"><span class="rsq-price">目标管理包含在方案内</span><span class="cell-note-green">OKR、经营指标与项目、绩效同一产品，无需单独购买</span></td>
+            <td class="col-bd"><span class="bd-bad">免费版 OKR 仅限 30 人及以下团队试用</span><span class="cell-note-red">完整 OKR 需购买飞书 OKR（约 420 元/人/年），且需先有飞书付费平台版本，与飞书项目仍是两套数据</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">100 人 · 目标 + 项目链路</span></td>
+            <td class="col-rsq"><span class="rsq-price">4 万～4.8 万元/年，一口价全含</span><span class="cell-note-green">约为飞书"平台 + 项目 + OKR"三项叠加的四分之一</span></td>
+            <td class="col-bd gap"><span class="bd-bad">平台商业标准版 60,000 + 飞书项目商业版 72,000 + 飞书 OKR 约 42,000 = 174,000 元/年起</span><span class="cell-note-red">飞书绩效另行付费，且应用间数据不互通</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">300 人团队年费</span></td>
+            <td class="col-rsq"><span class="rsq-price">6.3 万～7.5 万元/年</span><span class="cell-note-green">约为仅飞书项目商业版的三分之一</span></td>
+            <td class="col-bd"><span class="bd-bad">仅飞书项目商业版即 216,000 元/年</span><span class="cell-note-red">平台版本与其他应用费用另算</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">后续扩展</span></td>
+            <td class="col-rsq"><span class="rsq-price">各模块均在平台内，按需开通</span><span class="cell-note-green">无需二次采购，无需数据打通</span></td>
+            <td class="col-bd gap"><span class="bd-bad">每加一个应用，加一份订阅费</span><span class="cell-note-red">应用间打通还需集成平台额外配置开发</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="quote-bar">表内为公开标价对比——联系日事清顾问，还有<b>更优的专属折扣</b>与一对一方案测算：16710862037</div>
+    </div>
+  </section>
+
+  <!-- 八、服务与落地保障对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>九、服务与落地保障对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th class="col-rsq">日事清<span class="star">★ 推 荐 ★</span></th>
+            <th class="col-bd">飞书项目</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">专属服务门槛</span><span class="cap-note">多大的客户才配得上一个专人负责</span></td>
+            <td class="col-rsq"><span class="rsq-price">官方一对一专属服务群</span><span class="cell-note-green">不论团队大小，客户成功团队直接服务</span></td>
+            <td class="col-bd gap"><span class="bd-bad">一对一专属服务较少，以在线客服被动支撑为主</span><span class="cell-note-red">本地化专属服务多由第三方服务商、代理商承接，需另行付费</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">响应时段</span><span class="cap-note">出了问题找得到人，而不是等客服上班</span></td>
+            <td class="col-rsq"><span class="rsq-price">服务群 7×8 小时响应</span><span class="cell-note-green">问题当天有人跟</span></td>
+            <td class="col-bd"><span class="bd-bad">在线客服分时段服务</span><span class="cell-note-red">仅 10:30–12:00、14:00–19:30 提供</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">落地团队</span><span class="cap-note">软件买回去只是开始，有没有人负责让团队真正用起来</span></td>
+            <td class="col-rsq"><span class="rsq-price">客户成功团队 + 实施团队 + 咨询顾问</span><span class="cell-note-green">前期提供培训与搭建指导，支持数据导入与项目模板代搭建</span></td>
+            <td class="col-bd"><span class="bd-bad">帮助中心与文档自助为主</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 九、总结 -->
+  <section>
+    <div class="summary">
+      <div class="sum-overline"><i class="l"></i><span>选 型 结 论</span><i class="r"></i></div>
+      <h2>十、管理闭环，一次到位</h2>
+      <p class="lead">飞书生态什么都有，但分在一个个独立付费的应用里；管理者真正要的是一整条链路——</p>
+      <div class="loop">
+        <div class="lp"><i>壹</i><span>看清目标</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>贰</i><span>管住项目</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>叁</i><span>盯住任务</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>肆</i><span>沉淀复盘</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>伍</i><span>连接绩效</span></div>
+      </div>
+      <p class="sum-body">功能强大和管理闭环是两回事：链路散在几个应用里，账要一份一份地付，数据要靠集成开发才能打通。在日事清里，这条链路在一个产品内原生闭环：年度战略拆成部门与个人目标，目标拆成项目、项目落到任务、任务嵌入流程、流程沉淀为业务数据，最终结果进入绩效考核、经验留在复盘里——<b>方向有人扛、过程有人盯、结果算得清、经验留得下</b>。并且这套系统<b>在企业微信、钉钉、飞书三大平台都能用</b>，办公平台随便换，管理系统不用动。同等规模下，日事清全链路方案的年投入约为飞书"平台 + 项目"两项叠加的三分之一，还有官方客户成功团队全程陪跑落地。</p>
+      <div class="sum-cta">最终方案与销售折扣，请联系日事清顾问：16710862037</div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
